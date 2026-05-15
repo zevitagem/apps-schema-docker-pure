@@ -50,7 +50,7 @@ services:
             context: ./
             dockerfile: images/php/Dockerfile-7-4
             args:
-                APP_PATH: sigac/unidade
+                APP_PATH: sigac-unidade/unidade
         depends_on:
             - mysql
         links:
@@ -61,11 +61,12 @@ services:
             - poc-network
         tty: true
         volumes:
+            - ./storage/php/sigac-unidade/upload:/var/www/html/sigac-unidade/unidade/upload
             - ./apache-config-sigac-unidade.conf:/etc/apache2/sites-enabled/000-default.conf
             - ./ports-sigac-unidade.conf:/etc/apache2/ports.conf
             - type: bind
-              source: ./src/sigac/unidade
-              target: /var/www/html/sigac/unidade
+              source: ./src/sigac-unidade/unidade
+              target: /var/www/html/sigac-unidade/unidade
     mysql:
         platform: linux/x86_64
         container_name: mysql
