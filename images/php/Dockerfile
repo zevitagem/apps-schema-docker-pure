@@ -31,7 +31,7 @@ COPY src/${APP_PATH}/ /var/www/html/${APP_PATH}/
 # COPY apache-config.conf /etc/apache2/sites-enabled/000-default.conf
 
 # Define o diretório de trabalho
-WORKDIR /var/www/html
+WORKDIR /var/www/html/${APP_PATH}
 
 RUN a2enmod rewrite
 

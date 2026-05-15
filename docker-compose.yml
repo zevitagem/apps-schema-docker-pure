@@ -42,6 +42,30 @@ services:
             - type: bind
               source: ./src/php-custom
               target: /var/www/html/php-custom
+
+    sigac-unidade:
+        container_name: sigac-unidade
+        platform: linux/x86_64
+        build:
+            context: ./
+            dockerfile: images/php/Dockerfile-7-4
+            args:
+                APP_PATH: sigac/unidade
+        depends_on:
+            - mysql
+        links:
+            - mysql
+        ports:
+            - "8083:83"
+        networks:
+            - poc-network
+        tty: true
+        volumes:
+            - ./apache-config-sigac-unidade.conf:/etc/apache2/sites-enabled/000-default.conf
+            - ./ports-sigac-unidade.conf:/etc/apache2/ports.conf
+            - type: bind
+              source: ./src/sigac/unidade
+              target: /var/www/html/sigac/unidade
     mysql:
         platform: linux/x86_64
         container_name: mysql

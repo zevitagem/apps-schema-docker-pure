@@ -1,0 +1,61 @@
+# PHP 7.4 — mínimo exigido pelo composer.lock do sigac/unidade
+# (doctrine/dbal ^3.0 e mpdf ^8.1 exigem >=7.4)
+# Variante bullseye (Debian 11) ainda possui repositórios ativos.
+FROM php:7.4-apache-bullseye
+
+# Dependências do sistema
+# libpng/libjpeg/libfreetype são exigidas pela extensão gd (mpdf)
+# libaio1 é exigida pelo Oracle Instant Client
+RUN apt-get update && apt-get install -y \
+    libzip-dev \
+    unzip \
+    git \
+    curl \
+    libonig-dev \
+    libicu-dev \
+    libxml2-dev \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libaio1 \
+    libaio-dev \
+    autoconf \
+    pkg-config \
+    g++ \
+    make \
+    && rm -rf /var/lib/apt/lists/*
+
+# Oracle Instant Client (basic + sdk) — versão 21.13 para Linux x64
+ENV ORACLE_HOME=/opt/oracle/instantclient_21_13
+ENV LD_LIBRARY_PATH=${ORACLE_HOME}
+RUN mkdir -p /opt/oracle \
+    && cd /tmp \
+    && curl -fsSL -O https://download.oracle.com/otn_software/linux/instantclient/2113000/instantclient-basic-linux.x64-21.13.0.0.0dbru.zip \
+    && curl -fsSL -O https://download.oracle.com/otn_software/linux/instantclient/2113000/instantclient-sdk-linux.x64-21.13.0.0.0dbru.zip \
+    && unzip -q instantclient-basic-linux.x64-21.13.0.0.0dbru.zip -d /opt/oracle \
+    && unzip -q instantclient-sdk-linux.x64-21.13.0.0.0dbru.zip -d /opt/oracle \
+    && rm -f /tmp/instantclient-*.zip \
+    && echo "${ORACLE_HOME}" > /etc/ld.so.conf.d/oracle-instantclient.conf \
+    && ldconfig
+
+# Extensões PHP (oci8 via PECL — 2.2.0 é a última que suporta PHP 7.4)
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install intl pdo pdo_mysql zip gd \
+    && echo "instantclient,${ORACLE_HOME}" | pecl install oci8-2.2.0 \
+    && docker-php-ext-enable oci8
+
+# Composer
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+
+# Node.js 18 + npm
+RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs
+
+ARG APP_PATH
+COPY src/${APP_PATH}/ /var/www/html/${APP_PATH}/
+
+WORKDIR /var/www/html/${APP_PATH}
+
+RUN a2enmod rewrite
+
+CMD ["apache2-foreground"]
