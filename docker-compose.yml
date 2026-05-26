@@ -51,12 +51,12 @@ services:
             dockerfile: images/php/Dockerfile-7-4
             args:
                 APP_PATH: sigac-unidade/unidade
-        depends_on:
-            - mysql
-        links:
-            - mysql
+        # depends_on:
+        #     - mysql
+        # links:
+        #     - mysql
         ports:
-            - "8083:83"
+            - "127.0.0.2:80:83"
         networks:
             - poc-network
         tty: true
@@ -67,6 +67,57 @@ services:
             - type: bind
               source: ./src/sigac-unidade/unidade
               target: /var/www/html/sigac-unidade/unidade
+              
+    sigac-gestao:
+        container_name: sigac-gestao
+        platform: linux/x86_64
+        build:
+            context: ./
+            dockerfile: images/php/Dockerfile-7-4
+            args:
+                APP_PATH: sigac-gestao/gestao
+        # depends_on:
+        #     - mysql
+        # links:
+        #     - mysql
+        ports:
+            - "127.0.0.3:80:85"
+        networks:
+            - poc-network
+        tty: true
+        volumes:
+            - ./storage/php/sigac-gestao/upload:/var/www/html/sigac-gestao/gestao/upload
+            - ./apache-config-sigac-gestao.conf:/etc/apache2/sites-enabled/000-default.conf
+            - ./ports-sigac-gestao.conf:/etc/apache2/ports.conf
+            - type: bind
+              source: ./src/sigac-gestao/gestao
+              target: /var/www/html/sigac-gestao/gestao
+
+    fas:        
+        container_name: fas
+        platform: linux/x86_64
+        build:
+            context: ./
+            dockerfile: images/php/Dockerfile-7-4
+            args:
+                APP_PATH: fas
+        # depends_on:
+        #     - mysql
+        # links:
+        #     - mysql
+        ports:
+            - "127.0.0.4:80:86"
+        networks:
+            - poc-network
+        tty: true
+        volumes:
+            - ./storage/php/fas/storage:/var/www/html/fas/storage
+            - ./apache-config-fas.conf:/etc/apache2/sites-enabled/000-default.conf
+            - ./ports-fas.conf:/etc/apache2/ports.conf
+            - type: bind
+              source: ./src/fas
+              target: /var/www/html/fas
+
     mysql:
         platform: linux/x86_64
         container_name: mysql
